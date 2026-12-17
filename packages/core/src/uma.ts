@@ -1,8 +1,8 @@
 import crypto from "crypto";
 import { encrypt, PublicKey } from "eciesjs";
-import secp256k1 from "secp256k1";
 import { getPublicKey, getX509CertChain } from "./certUtils.js";
 import { createSha256Hash } from "./createHash.js";
+import { ecdsaVerify } from "./ecdsa.js";
 import { InvalidInputError, UmaError } from "./errors.js";
 import { ErrorCode } from "./generated/errorCodes.js";
 import { type NonceValidator } from "./NonceValidator.js";
@@ -389,14 +389,7 @@ function verifySignature(
   } else {
     localSignature = signature;
   }
-  const decodedSignature = secp256k1.signatureImport(localSignature);
-
-  const verified = secp256k1.ecdsaVerify(
-    secp256k1.signatureNormalize(decodedSignature),
-    hashedPayload,
-    otherVaspPubKey,
-  );
-  return verified;
+  return ecdsaVerify(hashedPayload, localSignature, otherVaspPubKey);
 }
 
 export function isValidUmaAddress(umaAddress: string) {

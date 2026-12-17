@@ -1,6 +1,6 @@
+import { secp256k1 } from "@noble/curves/secp256k1";
 import { randomBytes, type X509Certificate } from "crypto";
 import { decrypt, PrivateKey } from "eciesjs";
-import secp256k1 from "secp256k1";
 import { getX509CertChain } from "../certUtils.js";
 import { dateToUnixSeconds } from "../datetimeUtils.js";
 import { isError } from "../errors.js";
@@ -52,9 +52,9 @@ const generateKeypair = async () => {
   let privateKey: Uint8Array;
   do {
     privateKey = new Uint8Array(randomBytes(32));
-  } while (!secp256k1.privateKeyVerify(privateKey));
+  } while (!secp256k1.utils.isValidPrivateKey(privateKey));
 
-  const publicKey = secp256k1.publicKeyCreate(privateKey, false);
+  const publicKey = secp256k1.getPublicKey(privateKey, false);
 
   return {
     privateKey,

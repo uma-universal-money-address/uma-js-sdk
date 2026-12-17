@@ -1,5 +1,5 @@
-import secp256k1 from "secp256k1";
 import { createSha256Hash } from "./createHash.js";
+import { ecdsaSign } from "./ecdsa.js";
 
 export async function signPayload(
   payload: string,
@@ -9,8 +9,7 @@ export async function signPayload(
   const encodedPayload = encoder.encode(payload);
   const hashedPayload = await createSha256Hash(encodedPayload);
 
-  const { signature } = secp256k1.ecdsaSign(hashedPayload, privateKeyBytes);
-  return uint8ArrayToHexString(secp256k1.signatureExport(signature));
+  return uint8ArrayToHexString(ecdsaSign(hashedPayload, privateKeyBytes));
 }
 
 export async function signBytePayload(
@@ -19,8 +18,7 @@ export async function signBytePayload(
 ) {
   const hashedPayload = await createSha256Hash(payload);
 
-  const { signature } = secp256k1.ecdsaSign(hashedPayload, privateKeyBytes);
-  return secp256k1.signatureExport(signature);
+  return ecdsaSign(hashedPayload, privateKeyBytes);
 }
 
 export function uint8ArrayToHexString(uint8Array: Uint8Array) {
